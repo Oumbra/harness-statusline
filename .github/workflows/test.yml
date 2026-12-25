@@ -8,14 +8,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [18, 24]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      # macOS : /bin/bash est le bash 3.2 du système, pas celui de Homebrew.
-      - name: Tests
-        shell: bash
-        run: BASH_BIN=$([ "$RUNNER_OS" = macOS ] && echo /bin/bash || echo bash) bash tests/test.sh
-      - name: Tests PowerShell 5.1, sans Git Bash ni jq
-        if: runner.os == 'Windows'
-        shell: powershell
-        run: ./tests/test.ps1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test
